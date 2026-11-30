@@ -58,6 +58,23 @@ jobs:
       - name: Run unit tests
         run: gradle -p "$PROJECT_DIR" :app:testDebugUnitTest --no-daemon
 
+      - name: Create missing debug keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f "$PROJECT_DIR/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$PROJECT_DIR/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          test -s "$PROJECT_DIR/debug.keystore"
+
       - name: Build debug APK
         run: gradle -p "$PROJECT_DIR" :app:assembleDebug --no-daemon
 
