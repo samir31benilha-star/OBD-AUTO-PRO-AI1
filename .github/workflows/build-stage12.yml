@@ -66,6 +66,31 @@ jobs:
           unzip -q OBD_AUTO_PRO_AI_Stage12_SOURCE.zip -d stage12
           test -f stage12/obd_stage10/settings.gradle.kts
           test -f stage12/obd_stage10/android/app/build.gradle.kts
+      - name: Align Java and Kotlin JVM targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("stage12/obd_stage10/android/app/build.gradle.kts")
+          s = p.read_text()
+          marker = "    defaultConfig {"
+          patch = """    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+
+          """
+          if "jvmTarget = \"17\"" not in s:
+              if marker not in s:
+                  raise SystemExit("Cannot locate android.defaultConfig insertion point")
+              s = s.replace(marker, patch + marker, 1)
+              p.write_text(s)
+          print(p.read_text())
+          PY
       - name: Run core tests and build debug APK
         shell: bash
         run: |
