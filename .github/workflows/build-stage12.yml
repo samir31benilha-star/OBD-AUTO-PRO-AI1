@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
-    paths:
-      - 'OBD_AUTO_PRO_AI_Stage12_SOURCE.zip'
 
 permissions:
   contents: read
